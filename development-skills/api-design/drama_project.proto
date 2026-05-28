@@ -1,0 +1,236 @@
+syntax = "proto3";
+
+package api.drama.v1;
+
+option go_package = "github.com/go-kratos/kratos-layout/api/drama/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.drama.v1";
+
+import "google/api/annotations.proto";
+
+service DramaProject {
+  // 创建短剧项目
+  rpc CreateDramaProject (CreateDramaProjectRequest) returns (CreateDramaProjectReply) {
+    option (google.api.http) = {
+      post: "/drama/project"
+      body: "*"
+    };
+  };
+  // 获取短剧项目列表
+  rpc ListDramaProject (ListDramaProjectRequest) returns (ListDramaProjectReply) {
+    option (google.api.http) = {
+      get: "/drama/project/list"
+    };
+  };
+  // 获取短剧项目详情
+  rpc GetDramaProject (GetDramaProjectRequest) returns (GetDramaProjectReply) {
+    option (google.api.http) = {
+      get: "/drama/project/{id}"
+    };
+  };
+  // 更新短剧项目
+  rpc UpdateDramaProject (UpdateDramaProjectRequest) returns (UpdateDramaProjectReply) {
+    option (google.api.http) = {
+      put: "/drama/project/{id}"
+      body: "*"
+    };
+  };
+  // 删除短剧项目
+  rpc DeleteDramaProject (DeleteDramaProjectRequest) returns (DeleteDramaProjectReply) {
+    option (google.api.http) = {
+      delete: "/drama/project/{id}"
+    };
+  };
+  // 获取视频类大模型列表
+  rpc GetVideoModel (GetVideoModelRequest) returns (GetVideoModelReply) {
+    option (google.api.http) = {
+      get: "/drama/get_video_model"
+    };
+  };
+}
+
+// ============ CreateDramaProject ============
+
+message CreateDramaProjectRequest {
+  // 智能体ID，必填
+  int64 agent_id = 1;
+  // 风格ID，必填
+  int64 style_id = 2;
+  // 视频模型ID，必填
+  int32 video_model_id = 3;
+  // 项目名称，必填
+  string name = 4;
+  // 封面文件ID，选填，0表示无封面
+  int64 cover_file_id = 5;
+  // 项目描述，选填
+  string description = 6;
+  // 屏幕方向，必填，枚举值: 1-横屏 2-竖屏
+  int32 screen_direction = 7;
+  // 每个分镜生成视频数量，选填，默认1
+  int32 video_count_per_storyboard = 8;
+  // 通道策略，必填，枚举值: 1-成功率优先 2-速度优先 3-价格优先
+  int32 channel_strategy = 9;
+}
+
+message DramaProjectListItem {
+  // 项目ID
+  int64 id = 1;
+  // 项目名称
+  string name = 2;
+  // 封面缩略图URL，无封面时为空
+  string cover_url = 3;
+  // 章节数量
+  int32 chapter_count = 4;
+}
+
+message CreateDramaProjectReply {
+  // 创建的项目简要信息
+  DramaProjectListItem data = 1;
+}
+
+// ============ UpdateDramaProject ============
+
+message UpdateDramaProjectRequest {
+  // 项目ID，必填
+  int64 id = 1;
+  // 风格ID，选填
+  int64 style_id = 2;
+  // 视频模型ID，选填
+  int32 video_model_id = 3;
+  // 项目名称，选填
+  string name = 4;
+  // 封面文件ID，选填，0表示无封面
+  int64 cover_file_id = 5;
+  // 项目描述，选填
+  string description = 6;
+  // 屏幕方向，选填，枚举值: 1-横屏 2-竖屏
+  int32 screen_direction = 7;
+  // 每个分镜生成视频数量，选填
+  int32 video_count_per_storyboard = 8;
+  // 通道策略，选填，枚举值: 1-成功率优先 2-速度优先 3-价格优先
+  int32 channel_strategy = 9;
+  // 项目状态，选填，枚举值: 1-正常 2-归档
+  int32 status = 10;
+}
+
+message UpdateDramaProjectReply {
+}
+
+// ============ DeleteDramaProject ============
+
+message DeleteDramaProjectRequest {
+  // 项目ID，必填
+  int64 id = 1;
+}
+
+message DeleteDramaProjectReply {
+}
+
+// ============ GetDramaProject ============
+
+message GetDramaProjectRequest {
+  // 项目ID，必填
+  int64 id = 1;
+}
+
+message DramaProjectItem {
+  // 项目ID
+  int64 id = 1;
+  // 用户ID
+  int64 user_id = 2;
+  // 智能体ID
+  int64 agent_id = 3;
+  // 风格ID
+  int64 style_id = 4;
+  // 视频模型ID
+  int32 video_model_id = 5;
+  // 项目名称
+  string name = 6;
+  // 封面文件ID，0表示无封面
+  int64 cover_file_id = 7;
+  // 封面缩略图URL
+  string cover_url = 18;
+  // 项目描述
+  string description = 8;
+  // 屏幕方向，枚举值: 1-横屏 2-竖屏
+  int32 screen_direction = 9;
+  // 每个分镜生成视频数量
+  int32 video_count_per_storyboard = 10;
+  // 通道策略，枚举值: 1-成功率优先 2-速度优先 3-价格优先
+  int32 channel_strategy = 11;
+  // 章节总数
+  int32 chapter_count = 12;
+  // 资产总数
+  int32 asset_count = 13;
+  // 总花费（字符串格式保留精度）
+  string total_cost = 14;
+  // 项目状态，枚举值: 1-正常 2-归档
+  int32 status = 15;
+  // 创建时间
+  string created_at = 16;
+  // 更新时间
+  string updated_at = 17;
+}
+
+message GetDramaProjectReply {
+  // 项目详情
+  DramaProjectItem data = 1;
+}
+
+// ============ ListDramaProject ============
+
+message ListDramaProjectRequest {
+  // 项目状态筛选，选填，枚举值: 0-全部 1-正常 2-归档
+  int32 status = 1;
+  // 页码，必填
+  int32 page = 2;
+  // 每页数量，必填
+  int32 page_size = 3;
+}
+
+message ListDramaProjectReply {
+  // 项目列表
+  repeated DramaProjectListItem list = 1;
+  // 总数
+  int32 total = 2;
+  // 当前页码
+  int32 page = 3;
+  // 每页数量
+  int32 page_size = 4;
+}
+
+// ============ GetVideoModel ============
+
+message GetVideoModelRequest {
+}
+
+// 视频时长选项
+message VideoDurationOption {
+  // 时长值（秒）
+  string value = 1;
+  // 显示名称，如 "5秒" "10秒"
+  string label = 2;
+  // 是否为默认时长
+  bool is_default = 3;
+}
+
+// 视频模型信息
+message VideoModelItem {
+  // 模型ID
+  int64 id = 1;
+  // 模型名称
+  string model_name = 2;
+  // 模型描述
+  string description = 3;
+  // 图标名称
+  string icon_name = 4;
+  // 功能标签列表
+  repeated string function_tags = 5;
+  // 可选时长列表（来自 ai_model_parameters 表的 duration 参数）
+  repeated VideoDurationOption duration_options = 6;
+}
+
+message GetVideoModelReply {
+  // 视频模型列表
+  repeated VideoModelItem list = 1;
+}

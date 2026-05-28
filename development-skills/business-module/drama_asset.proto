@@ -1,0 +1,305 @@
+syntax = "proto3";
+
+package api.drama.v1;
+
+option go_package = "github.com/go-kratos/kratos-layout/api/drama/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.drama.v1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/struct.proto";
+import "validate/validate.proto";
+
+service DramaAsset {
+  // 创建短剧资产
+  rpc CreateDramaAsset (CreateDramaAssetRequest) returns (CreateDramaAssetReply) {
+    option (google.api.http) = {
+      post: "/drama/asset"
+      body: "*"
+    };
+  };
+  // 获取短剧资产列表
+  rpc ListDramaAsset (ListDramaAssetRequest) returns (ListDramaAssetReply) {
+    option (google.api.http) = {
+      get: "/drama/asset/list"
+    };
+  };
+  // 从章节内容中提取资产
+  rpc ExtractDramaAsset (ExtractDramaAssetRequest) returns (ExtractDramaAssetReply) {
+    option (google.api.http) = {
+      post: "/drama/asset/extract"
+      body: "*"
+    };
+  };
+  // 生成单个资产图片
+  rpc GenerateAssetImage (GenerateAssetImageRequest) returns (GenerateAssetImageReply) {
+    option (google.api.http) = {
+      post: "/drama/asset/{id}/generate-image"
+      body: "*"
+    };
+  };
+  // 批量生成资产图片
+  rpc BatchGenerateAssetImage (BatchGenerateAssetImageRequest) returns (BatchGenerateAssetImageReply) {
+    option (google.api.http) = {
+      post: "/drama/asset/batch-generate-image"
+      body: "*"
+    };
+  };
+  // AI生成资产描述和图片
+  rpc AIGenerateAsset (AIGenerateAssetRequest) returns (AIGenerateAssetReply) {
+    option (google.api.http) = {
+      post: "/drama/asset/ai_generate"
+      body: "*"
+    };
+  };
+  // 获取短剧资产详情
+  rpc GetDramaAsset (GetDramaAssetRequest) returns (GetDramaAssetReply) {
+    option (google.api.http) = {
+      get: "/drama/asset/{id}"
+    };
+  };
+  // 更新短剧资产
+  rpc UpdateDramaAsset (UpdateDramaAssetRequest) returns (UpdateDramaAssetReply) {
+    option (google.api.http) = {
+      put: "/drama/asset/{id}"
+      body: "*"
+    };
+  };
+  // 删除短剧资产
+  rpc DeleteDramaAsset (DeleteDramaAssetRequest) returns (DeleteDramaAssetReply) {
+    option (google.api.http) = {
+      delete: "/drama/asset/{id}"
+    };
+  };
+  // 生成风格提示词：根据描述和参考图生成用于AI绘画的风格提示词
+  rpc GenStylePrompt (GenStylePromptRequest) returns (GenStylePromptReply) {
+    option (google.api.http) = {
+      post: "/drama/asset/gen_style_prompt"
+      body: "*"
+    };
+  };
+}
+
+// ============ CreateDramaAsset ============
+
+message CreateDramaAssetRequest {
+  // 项目ID，必填
+  int64 project_id = 1;
+  // 章节ID，必填
+  int64 chapter_id = 2;
+  // 资产类型，必填，枚举值: 1-角色 2-场景 3-道具
+  int32 asset_type = 3;
+  // 资产名称，必填
+  string name = 4;
+  // 资产描述，选填
+  string description = 5;
+  // 参考图文件ID，选填，0表示无参考图
+  int64 reference_file_id = 6;
+  // 参考图绘画提示词，选填
+  string reference_prompt = 7;
+  // 额外信息，选填
+  google.protobuf.Struct extra_info = 8;
+  // 排序序号，选填，默认0
+  int32 sort_order = 9;
+}
+
+message CreateDramaAssetReply {
+  // 创建的资产ID
+  int64 id = 1;
+}
+
+// ============ UpdateDramaAsset ============
+
+message UpdateDramaAssetRequest {
+  // 资产ID，必填
+  int64 id = 1 [(validate.rules).int64 = {gt: 0}];
+  // 资产名称，选填
+  string name = 2;
+  // 资产描述，选填
+  string description = 3;
+  // 修改模式，必填，枚举值: 0-仅修改描述 1-重新生成图片 2-微调
+  int32 mode = 4;
+}
+
+message UpdateDramaAssetReply {
+  // 任务ID，mode为1或2时返回，用于轮询任务状态，mode为0时为0
+  int64 task_id = 1;
+}
+
+// ============ DeleteDramaAsset ============
+
+message DeleteDramaAssetRequest {
+  // 资产ID，必填
+  int64 id = 1;
+}
+
+message DeleteDramaAssetReply {
+}
+
+// ============ GetDramaAsset ============
+
+message GetDramaAssetRequest {
+  // 资产ID，必填
+  int64 id = 1;
+}
+
+message DramaAssetItem {
+  // 资产ID
+  int64 id = 1;
+  // 资产类型，枚举值: 1-角色 2-场景 3-道具
+  int32 asset_type = 2;
+  // 资产名称
+  string name = 3;
+  // 资产描述
+  string description = 4;
+  // 资产图片URL
+  string image_url = 5;
+  // 生成状态，枚举值: 1-待生成 2-生成中 3-完成 4-失败
+  int32 generation_status = 6;
+  // 关联任务ID，可用于轮询任务进度，0表示无关联任务
+  int64 task_id = 7;
+  // 缩略图URL，优先用于列表展示以减少带宽消耗，为空时使用image_url
+  string thumbnail_url = 8;
+}
+
+message GetDramaAssetReply {
+  // 资产详情
+  DramaAssetItem data = 1;
+}
+
+// ============ ListDramaAsset ============
+
+message ListDramaAssetRequest {
+  // 项目ID，必填
+  int64 project_id = 1;
+  // 资产类型筛选，选填，枚举值: 0-全部 1-角色 2-场景 3-道具
+  int32 asset_type = 2;
+  // 章节ID筛选，选填，0表示全部章节
+  int64 chapter_id = 3;
+  // 页码，必填
+  int32 page = 4;
+  // 每页数量，必填
+  int32 page_size = 5;
+}
+
+message ListDramaAssetReply {
+  // 资产列表
+  repeated DramaAssetItem list = 1;
+  // 总数
+  int32 total = 2;
+  // 当前页码
+  int32 page = 3;
+  // 每页数量
+  int32 page_size = 4;
+}
+
+// ============ ExtractDramaAsset ============
+
+message ExtractDramaAssetRequest {
+  // 项目ID，必填
+  int64 project_id = 1;
+  // 章节ID，必填，从该章节内容中提取资产
+  int64 chapter_id = 2;
+}
+
+message ExtractDramaAssetReply {
+  // 章节ID
+  int64 chapter_id = 1;
+  // 资产提取状态，枚举值: 0-未提取 1-提取中 2-提取完成 3-提取失败
+  int32 extract_status = 2;
+}
+
+// ============ GenerateAssetImage ============
+
+message GenerateAssetImageRequest {
+  // 资产ID，必填
+  int64 id = 1;
+}
+
+message GenerateAssetImageReply {
+  // 任务ID，用于轮询任务状态
+  int64 task_id = 1;
+  // 资产ID
+  int64 asset_id = 2;
+}
+
+// ============ BatchGenerateAssetImage ============
+
+message BatchGenerateAssetImageRequest {
+  // 项目ID，必填
+  int64 project_id = 1;
+  // 章节ID，选填
+  int64 chapter_id = 2;
+  // 资产类型，必填，枚举值: 0-全部 1-角色 2-场景 3-道具
+  int32 asset_type = 3;
+  // 指定资产ID列表，选填；传入时优先按该集合精确生成
+  repeated int64 asset_ids = 4;
+}
+
+message BatchGenerateAssetImageItem {
+  // 资产ID
+  int64 asset_id = 1;
+  // 资产名称
+  string name = 2;
+  // 任务ID，用于轮询任务状态
+  int64 task_id = 3;
+}
+
+// 批量生成时跳过的资产
+message SkippedAssetItem {
+  // 资产ID
+  int64 asset_id = 1;
+  // 资产名称
+  string name = 2;
+  // 跳过原因，枚举值: generating-正在生成中 insufficient_balance-余额不足 task_create_failed-任务创建失败
+  string reason = 3;
+}
+
+message BatchGenerateAssetImageReply {
+  // 生成任务列表
+  repeated BatchGenerateAssetImageItem list = 1;
+  // 跳过的资产列表
+  repeated SkippedAssetItem skipped = 2;
+  // 成功提交数量
+  int32 success_count = 3;
+  // 跳过数量
+  int32 skipped_count = 4;
+}
+
+// ============ AIGenerateAsset ============
+
+message AIGenerateAssetRequest {
+  // 项目ID，必填
+  int64 project_id = 1;
+  // 章节ID，选填，0表示不限章节
+  int64 chapter_id = 2;
+  // 资产类型，必填，枚举值: 1-角色 2-场景 3-道具
+  int32 asset_type = 3;
+  // 资产名称，必填
+  string name = 4;
+  // 用户输入的简要描述，选填，为空时根据名称自动生成
+  string description = 5;
+  // 参考图文件ID，选填，0表示无参考图。有参考图时仅生成描述，不生成AI绘画提示词和图片
+  int64 reference_file_id = 6;
+}
+
+message AIGenerateAssetReply {
+  // 创建的资产ID
+  int64 id = 1;
+  // 任务ID，用于轮询任务状态
+  int64 task_id = 2;
+}
+
+// ============ GenStylePrompt ============
+
+message GenStylePromptRequest {
+  // 用户输入的描述或特征描述，必填
+  string description = 1;
+  // 参考图URL，选填，提供后AI会结合图片内容生成提示词
+  string reference_image_url = 2;
+}
+
+message GenStylePromptReply {
+  // AI生成的绘画风格提示词
+  string style_prompt = 1;
+}

@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package api.agent.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "github.com/go-kratos/kratos-layout/api/agent/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.agent.v1";
+
+service Agent {
+  // 获取智能体列表
+  rpc ListAgents (ListAgentsRequest) returns (ListAgentsReply) {
+    option (google.api.http) = {
+      get: "/agent/list"
+    };
+  };
+}
+
+message ListAgentsRequest {
+  // 页码，必填
+  int32 page = 1;
+  // 每页数量，必填
+  int32 page_size = 2;
+  // 智能体类型筛选，选填，空字符串表示全部
+  string agent_type = 3;
+  // 标签筛选，选填，空字符串表示全部
+  string tag = 4;
+}
+
+message AgentItem {
+  // 智能体ID
+  int64 id = 1;
+  // 智能体唯一标识键
+  string agent_key = 2;
+  // 智能体名称
+  string name = 3;
+  // 智能体类型
+  string agent_type = 4;
+  // 智能体图标URL
+  string icon = 5;
+  // 智能体描述
+  string description = 6;
+  // 标签
+  string tag = 7;
+  // 功能特性列表
+  repeated string features = 8;
+  // 排序序号，数值越小越靠前
+  int32 sort_order = 9;
+}
+
+message ListAgentsReply {
+  // 智能体列表
+  repeated AgentItem list = 1;
+  // 总记录数
+  int32 total = 2;
+  // 总页数
+  int32 pages = 3;
+  // 每页数量
+  int32 page_size = 4;
+}
